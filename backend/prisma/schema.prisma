@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  username  String    @unique
+  email     String    @unique
+  password  String
+  avatar    String?
+  createdAt DateTime  @default(now())
+
+  posts     Post[]
+  comments  Comment[]
+  likes     Like[]
+  saves     Save[]
+}
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  imageUrl    String
+  category    String?
+  createdAt   DateTime  @default(now())
+
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id])
+
+  comments    Comment[]
+  likes       Like[]
+  saves       Save[]
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+
+  userId    Int
+  postId    Int
+
+  user      User     @relation(fields: [userId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id])
+}
+
+model Like {
+  id      Int   @id @default(autoincrement())
+
+  userId  Int
+  postId  Int
+
+  user    User  @relation(fields: [userId], references: [id])
+  post    Post  @relation(fields: [postId], references: [id])
+
+  @@unique([userId, postId])
+}
+
+model Save {
+  id      Int   @id @default(autoincrement())
+
+  userId  Int
+  postId  Int
+
+  user    User  @relation(fields: [userId], references: [id])
+  post    Post  @relation(fields: [postId], references: [id])
+
+  @@unique([userId, postId])
+}
